@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LLM Sustainability Calculator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>LLM Sustainability Calculator</h1>
+          <p>Energy, carbon, cost, and latency estimates for AI inference.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-button active" data-page="calculator">Calculator</button>
+        <button class="nav-button" data-page="comparison">Comparison</button>
+        <button class="nav-button" data-page="analytics">Analytics</button>
+        <button class="nav-button" data-page="leaderboard">Leaderboard</button>
+        <button class="nav-button" data-page="about">About</button>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <span id="themeIcon">Moon</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="page active" id="calculator">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Inference workload</p>
+            <h2>Calculator</h2>
+          </div>
+          <div class="action-row">
+            <button class="secondary-button" id="exportCsv" type="button">Export CSV</button>
+            <button class="secondary-button" id="exportReport" type="button">Export Report</button>
+          </div>
+        </div>
+
+        <div class="calculator-grid">
+          <form class="panel form-panel" id="calculatorForm">
+            <div class="field">
+              <label for="task">NLP Task</label>
+              <select id="task" name="task"></select>
+            </div>
+            <div class="field">
+              <label for="model">Model</label>
+              <select id="model" name="model"></select>
+            </div>
+            <div class="field">
+              <label for="quantization">Quantization</label>
+              <select id="quantization" name="quantization"></select>
+            </div>
+            <div class="field">
+              <label for="hardware">Hardware</label>
+              <select id="hardware" name="hardware"></select>
+            </div>
+            <div class="field">
+              <label for="region">Carbon Region</label>
+              <select id="region" name="region"></select>
+            </div>
+            <div class="field">
+              <label for="inputTokens">Input Tokens</label>
+              <input id="inputTokens" name="inputTokens" type="number" min="1" value="500" />
+            </div>
+            <div class="field">
+              <label for="outputTokens">Output Tokens</label>
+              <input id="outputTokens" name="outputTokens" type="number" min="1" value="100" />
+            </div>
+            <div class="field">
+              <label for="batchSize">Batch Size</label>
+              <input id="batchSize" name="batchSize" type="number" min="1" value="8" />
+            </div>
+            <div class="field">
+              <label for="requests">Requests</label>
+              <input id="requests" name="requests" type="number" min="1" value="10000" />
+            </div>
+            <div class="field">
+              <label for="electricityPrice">Electricity Price ($/kWh)</label>
+              <input id="electricityPrice" name="electricityPrice" type="number" min="0" step="0.01" value="0.12" />
+            </div>
+          </form>
+
+          <section class="results-panel" aria-label="Estimated outputs">
+            <div class="metric-grid" id="metricGrid"></div>
+            <div class="panel recommendation-panel">
+              <div>
+                <p class="eyebrow">Recommendation engine</p>
+                <h3>Suggested improvements</h3>
+              </div>
+              <ul id="recommendations"></ul>
+            </div>
+            <section class="panel chatbot-panel" aria-label="Green AI chatbot">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">Assistant</p>
+                  <h3>Green AI Chatbot</h3>
+                </div>
+                <span>local</span>
+              </div>
+              <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+              <form class="chat-form" id="chatForm">
+                <input
+                  id="chatInput"
+                  type="text"
+                  placeholder="Ask how to reduce energy, carbon, cost, or latency"
+                  autocomplete="off"
+                />
+                <button class="secondary-button" type="submit">Send</button>
+              </form>
+              <div class="quick-prompts" aria-label="Suggested chatbot prompts">
+                <button type="button" data-prompt="How can I reduce energy?">Reduce energy</button>
+                <button type="button" data-prompt="Which model is greenest?">Best model</button>
+                <button type="button" data-prompt="Should I use INT8?">INT8</button>
+              </div>
+            </section>
+          </section>
+        </div>
+
+        <div class="chart-grid">
+          <section class="panel chart-panel">
+            <div class="panel-title">
+              <h3>Requests vs Energy</h3>
+              <span>kWh</span>
+            </div>
+            <canvas id="requestsChart" height="220"></canvas>
+          </section>
+          <section class="panel chart-panel">
+            <div class="panel-title">
+              <h3>Batch Size vs Efficiency</h3>
+              <span>score</span>
+            </div>
+            <canvas id="batchChart" height="220"></canvas>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="comparison">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Scenario benchmark</p>
+            <h2>Model Comparison</h2>
+          </div>
+          <div class="compare-controls">
+            <select id="compareA" aria-label="First model"></select>
+            <select id="compareB" aria-label="Second model"></select>
+          </div>
+        </div>
+        <div class="comparison-layout">
+          <section class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th id="compareAName">Model A</th>
+                    <th id="compareBName">Model B</th>
+                  </tr>
+                </thead>
+                <tbody id="comparisonTable"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel chart-panel">
+            <div class="panel-title">
+              <h3>Balanced Profile</h3>
+              <span>normalized</span>
+            </div>
+            <canvas id="radarChart" height="300"></canvas>
+          </section>
+        </div>
+        <div class="chart-grid">
+          <section class="panel chart-panel">
+            <div class="panel-title">
+              <h3>Energy Comparison</h3>
+              <span>kWh</span>
+            </div>
+            <canvas id="energyBarChart" height="220"></canvas>
+          </section>
+          <section class="panel chart-panel">
+            <div class="panel-title">
+              <h3>Carbon Comparison</h3>
+              <span>kg CO2e</span>
+            </div>
+            <canvas id="carbonBarChart" height="220"></canvas>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="analytics">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Previous calculations</p>
+            <h2>Analytics</h2>
+          </div>
+          <button class="secondary-button" id="clearHistory" type="button">Clear History</button>
+        </div>
+        <div class="analytics-grid">
+          <section class="panel chart-panel">
+            <div class="panel-title">
+              <h3>Historical Energy</h3>
+              <span>saved runs</span>
+            </div>
+            <canvas id="historyChart" height="260"></canvas>
+          </section>
+          <section class="panel">
+            <div class="panel-title">
+              <h3>Saved Calculations</h3>
+              <span id="historyCount">0</span>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="leaderboard">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Greenest options</p>
+            <h2>Leaderboard</h2>
+          </div>
+          <span class="context-pill" id="leaderboardContext">Current task</span>
+        </div>
+        <section class="leaderboard-list" id="leaderboardList"></section>
+      </section>
+
+      <section class="page" id="about">
+        <div class="about-layout">
+          <section class="panel about-panel">
+            <p class="eyebrow">About Green AI</p>
+            <h2>Estimate before you deploy.</h2>
+            <p>
+              This dashboard helps developers compare model choices for a specific workload by estimating
+              energy use, carbon emissions, operating cost, latency, throughput, and a normalized sustainability score.
+            </p>
+            <p>
+              The calculator uses configurable assumptions for model size, quantization, hardware power,
+              token throughput, batching, and regional grid carbon intensity. Results are planning estimates,
+              not replacements for direct power measurement.
+            </p>
+          </section>
+          <section class="panel methodology-panel">
+            <h3>Methodology</h3>
+            <div class="formula">
+              Energy Wh = GPU watts x execution hours x requests
+            </div>
+            <div class="formula">
+              CO2e kg = energy kWh x regional carbon intensity
+            </div>
+            <div class="formula">
+              Score = 40% energy + 30% carbon + 20% cost + 10% latency
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <template id="metricTemplate">
+      <article class="metric-card">
+        <span class="metric-label"></span>
+        <strong class="metric-value"></strong>
+        <small class="metric-detail"></small>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
